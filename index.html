@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symulator wywiadu: pacjentka Marta</title>
+<meta name="description" content="Interaktywny symulator wstępnego wywiadu psychologicznego: dobieraj pytania, buduj zaufanie pacjentki i unikaj błędów.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Newsreader:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E4ECEE;--surface:#FFFFFF;--ink:#12313A;--muted:#52666D;--accent:#1F6F78;--good:#2A7352;--bad:#B23A32;--neu:#8A6A1E;--line:#C9D6D9;--bubble:#EEF3F4;--you:#1F6F78;--youink:#FFFFFF;--wall:#DCE6E4;--floor:#BBA88F;--sky:#CFE5F0;--frame:#8E7A63;--chair:#8FB3AE;--chair2:#6F948F;--chairT:#4F6B73;--wood:#9B7B58;--rug:#9DB5B8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B20;--surface:#192830;--ink:#E7EFF1;--muted:#9DB0B6;--accent:#6CC0C9;--good:#74CFA2;--bad:#F08A84;--neu:#E3BD6A;--line:#2E434B;--bubble:#22343C;--you:#2F8A94;--youink:#FFFFFF;--wall:#22343A;--floor:#3A3128;--sky:#2B4452;--frame:#6D5E4C;--chair:#4D7A78;--chair2:#3B6360;--chairT:#2F4A52;--wood:#6B523A;--rug:#2E464C}}
+:root[data-theme="dark"]{--bg:#0F1B20;--surface:#192830;--ink:#E7EFF1;--muted:#9DB0B6;--accent:#6CC0C9;--good:#74CFA2;--bad:#F08A84;--neu:#E3BD6A;--line:#2E434B;--bubble:#22343C;--you:#2F8A94;--youink:#FFFFFF;--wall:#22343A;--floor:#3A3128;--sky:#2B4452;--frame:#6D5E4C;--chair:#4D7A78;--chair2:#3B6360;--chairT:#2F4A52;--wood:#6B523A;--rug:#2E464C}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding:24px 16px 48px}
+.app{max-width:1060px;margin:0 auto}
+h1{font:400 34px/1.15 "Newsreader",Georgia,serif;margin:0 0 8px}
+.lead{margin:0 0 24px;max-width:62ch;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 290px;grid-template-areas:"room side" "main side";gap:20px 24px;align-items:start}.room{grid-area:room;border-radius:16px;overflow:hidden;border:1px solid var(--line)}.room svg{display:block;width:100%;height:auto}#tint{transition:fill .8s}#pat{transition:transform 1s ease-in,opacity 1s}#pat.gone{transform:translateX(280px);opacity:0}
+.side{grid-area:side;position:sticky;top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.portrait{background:var(--tint,transparent);transition:background .8s;padding-top:8px}
+.portrait svg{display:block;width:100%;height:auto;max-height:260px}
+.portrait svg.gone{transform:translateX(130%);opacity:0;transition:transform 1s ease-in,opacity 1s}
+.info{padding:16px 18px 18px}
+.name{font:400 22px/1.2 "Newsreader",Georgia,serif;margin:0}
+.state{margin:4px 0 12px;color:var(--muted);font-size:15px}
+.meter{height:10px;background:var(--bubble);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:50%;background:var(--accent);transition:width .6s}
+.mlabel{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin:6px 0 14px}
+.pips{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--bad);background:transparent}
+.pip.on{background:var(--bad)}
+.checks{list-style:none;margin:16px 0 0;padding:0;font-size:14px}
+.checks li{display:flex;gap:8px;padding:4px 0;color:var(--muted)}
+.checks li::before{content:"";flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;border:2px solid var(--line)}
+.checks li.ok{color:var(--ink)}.checks li.ok::before{background:var(--good);border-color:var(--good)}
+.checks li.part::before{background:linear-gradient(90deg,var(--neu) 50%,transparent 50%);border-color:var(--neu)}
+.main{grid-area:main;min-width:0}
+.log{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;max-height:440px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%}
+.msg small{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.msg p{margin:0;padding:10px 14px;border-radius:14px}
+.msg.p p{background:var(--bubble);font:italic 400 19px/1.45 "Newsreader",Georgia,serif}
+.msg.t{align-self:flex-end}
+.msg.t small{text-align:right}
+.msg.t p{background:var(--you);color:var(--youink)}
+.fb{align-self:flex-end;max-width:88%;font-size:14px;line-height:1.4;padding:6px 10px;border-left:3px solid var(--line);color:var(--muted)}
+.fb b{font-weight:600}
+.fb.good{border-color:var(--good)}.fb.good b{color:var(--good)}
+.fb.neu{border-color:var(--neu)}.fb.neu b{color:var(--neu)}
+.fb.bad{border-color:var(--bad)}.fb.bad b{color:var(--bad)}
+.stage{margin:20px 0 8px;font-weight:600}
+.choices{display:grid;gap:8px}
+.choices button,.again{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;line-height:1.4}
+.choices button:hover:not(:disabled){border-color:var(--accent)}
+.choices button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.end{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.end h2{font:400 26px/1.2 "Newsreader",Georgia,serif;margin:0 0 8px}
+.end ul{padding-left:20px}
+.again{background:var(--accent);color:#fff;border-color:var(--accent);text-align:center;margin-top:8px}
+@media (max-width:780px){.grid{grid-template-columns:1fr;grid-template-areas:"room" "side" "main"}.side{position:static}.portrait svg{max-height:200px}.msg{max-width:94%}}
+@media (prefers-reduced-motion:reduce){#tint,#pat,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Wywiad z Panią Martą</h1>
+<p class="lead">Siedzisz w gabinecie naprzeciw pani Marty, która zgłasza się po raz pierwszy. Dobieraj wypowiedzi tak, żeby zbudować zaufanie i zebrać informacje. Po czwartym błędzie pacjentka zakończy wizytę.</p>
+<div class="grid">
+<section class="room" aria-label="Gabinet">
+<svg id="scene" viewBox="0 0 720 320" role="img" aria-label="Gabinet: naprzeciw Ciebie w fotelu siedzi pani Marta">
+<rect class="wall" width="720" height="230" style="fill:var(--wall)"/>
+<rect y="230" width="720" height="90" style="fill:var(--floor)"/>
+<rect id="tint" width="720" height="230" fill="transparent"/>
+<ellipse cx="360" cy="288" rx="300" ry="26" style="fill:var(--rug)"/>
+<rect x="40" y="40" width="130" height="130" style="fill:var(--sky)"/>
+<path d="M40 40h130v130H40zM105 40v130M40 105h130" fill="none" style="stroke:var(--frame)" stroke-width="5"/>
+<circle cx="260" cy="72" r="24" style="fill:var(--surface);stroke:var(--frame)" stroke-width="4"/>
+<path d="M260 72V56M260 72l11 7" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>
+<rect x="310" y="52" width="56" height="42" style="fill:var(--surface);stroke:var(--frame)" stroke-width="4"/>
+<path d="M320 68h36M320 78h26" style="stroke:var(--muted)" stroke-width="3"/>
+<rect x="598" y="28" width="104" height="206" style="fill:var(--wood)"/>
+<rect x="606" y="36" width="88" height="190" fill="#00000030"/>
+<rect x="612" y="46" width="10" height="44" fill="#A64A25"/><rect x="625" y="52" width="12" height="38" fill="#2F6F78"/><rect x="640" y="58" width="14" height="32" fill="#C9A227"/><rect x="657" y="46" width="10" height="44" fill="#5B4B8A"/><rect x="670" y="52" width="12" height="38" fill="#3E7C59"/><rect x="612" y="102" width="12" height="44" fill="#C9A227"/><rect x="627" y="108" width="14" height="38" fill="#5B4B8A"/><rect x="644" y="114" width="10" height="32" fill="#3E7C59"/><rect x="657" y="102" width="12" height="44" fill="#B5463B"/><rect x="672" y="108" width="14" height="38" fill="#A64A25"/><rect x="612" y="160" width="14" height="44" fill="#3E7C59"/><rect x="629" y="166" width="10" height="38" fill="#B5463B"/><rect x="642" y="172" width="12" height="32" fill="#A64A25"/><rect x="657" y="160" width="14" height="44" fill="#2F6F78"/><rect x="674" y="166" width="10" height="38" fill="#C9A227"/>
+<rect x="606" y="92" width="88" height="6" style="fill:var(--wood)"/><rect x="606" y="150" width="88" height="6" style="fill:var(--wood)"/><rect x="606" y="208" width="88" height="6" style="fill:var(--wood)"/>
+<path d="M16 302l6-40h24l6 40z" fill="#B5694B"/>
+<ellipse cx="34" cy="240" rx="10" ry="26" fill="#4C8B5E"/><ellipse cx="20" cy="250" rx="8" ry="22" fill="#3F7A52" transform="rotate(-25 20 250)"/><ellipse cx="48" cy="250" rx="8" ry="22" fill="#3F7A52" transform="rotate(25 48 250)"/>
+<ellipse cx="318" cy="262" rx="32" ry="8" style="fill:var(--wood)"/><rect x="314" y="262" width="8" height="38" style="fill:var(--wood)"/><ellipse cx="318" cy="300" rx="18" ry="4" style="fill:var(--wood)"/>
+<rect x="304" y="247" width="26" height="14" rx="3" style="fill:var(--surface)"/><rect x="335" y="248" width="9" height="14" rx="2" style="fill:var(--sky)"/>
+<rect x="396" y="126" width="148" height="146" rx="26" style="fill:var(--chair)"/>
+<g id="pat">
+<path d="M420 214C420 184 440 172 470 172S520 184 520 214V268H420Z" fill="#3E6E7A"/>
+<g transform="translate(404 61) scale(.55)">
+<rect x="106" y="170" width="28" height="40" fill="#E0B293"/>
+<ellipse cx="120" cy="118" rx="62" ry="72" fill="#4A3426"/>
+<ellipse cx="120" cy="122" rx="50" ry="60" fill="#E8BFA2"/>
+<path d="M68 114C70 64 170 64 172 114C150 90 100 88 68 114Z" fill="#4A3426"/>
+<circle id="pL" cx="100" cy="126" r="5" fill="#2A2320"/><circle id="pR" cx="140" cy="126" r="5" fill="#2A2320"/>
+<path id="bL" d="" fill="none" stroke="#4A3426" stroke-width="4" stroke-linecap="round"/>
+<path id="bR" d="" fill="none" stroke="#4A3426" stroke-width="4" stroke-linecap="round"/>
+<path d="M120 132Q115 147 122 149" fill="none" stroke="#B98A70" stroke-width="3" stroke-linecap="round"/>
+<path id="mouth" d="" fill="none" stroke="#9A4A44" stroke-width="4" stroke-linecap="round"/>
+</g>
+<rect x="394" y="262" width="152" height="26" rx="10" style="fill:var(--chair2)"/>
+<rect x="424" y="262" width="92" height="22" rx="10" fill="#2F3B4A"/>
+<rect x="432" y="280" width="28" height="30" fill="#2F3B4A"/><rect x="480" y="280" width="28" height="30" fill="#2F3B4A"/>
+<ellipse cx="446" cy="312" rx="18" ry="6" fill="#1E2630"/><ellipse cx="494" cy="312" rx="18" ry="6" fill="#1E2630"/>
+<ellipse cx="458" cy="252" rx="9" ry="7" fill="#E0B293"/><ellipse cx="482" cy="252" rx="9" ry="7" fill="#E0B293"/>
+</g>
+<rect x="388" y="214" width="22" height="64" rx="10" style="fill:var(--chair2)"/><rect x="530" y="214" width="22" height="64" rx="10" style="fill:var(--chair2)"/>
+<rect x="404" y="288" width="8" height="22" style="fill:var(--wood)"/><rect x="528" y="288" width="8" height="22" style="fill:var(--wood)"/>
+<rect x="90" y="170" width="140" height="150" rx="26" style="fill:var(--chairT)"/>
+<rect x="78" y="240" width="24" height="80" rx="10" style="fill:var(--chairT)"/><rect x="218" y="240" width="24" height="80" rx="10" style="fill:var(--chairT)"/>
+<rect x="166" y="228" width="38" height="24" rx="3" style="fill:var(--surface)" transform="rotate(-8 185 240)"/>
+</svg>
+</section>
+<aside class="side" aria-label="Stan pacjentki">
+<div class="info">
+<h2 class="name">Marta, 34 lata</h2>
+<p class="state" id="state"></p>
+<div class="meter" role="progressbar" aria-label="Zaufanie" aria-valuemin="0" aria-valuemax="100" id="meter"><i id="bar"></i></div>
+<div class="mlabel"><span>Zaufanie</span><span id="pct"></span></div>
+<div class="pips" aria-live="polite"><span>Błędy</span><span id="pips"></span></div>
+<p class="mlabel" style="margin-top:16px"><span>Zebrane informacje</span></p>
+<ul class="checks" id="checks" style="margin-top:0"></ul>
+</div>
+</aside>
+<main class="main">
+<div class="log" id="log" aria-live="polite"></div>
+<div id="ui"></div>
+</main>
+</div>
+</div>
+<script>
+const MAX=4;
+const S=[
+{topic:"Otwarcie rozmowy",info:"Kontrakt i otwarcie",o:[
+{k:"good",t:"Dzień dobry, nazywam się [imię]. Rozmowa potrwa około 50 minut, a to, co Pani powie, zostaje w gabinecie. Co Panią tu dziś sprowadza?",r:"Dziękuję za wyjaśnienie. Ostatnio kiepsko śpię i jestem ciągle napięta.",f:"Przedstawienie celu i poufności oraz pytanie otwarte budują poczucie bezpieczeństwa.",tag:"Kontrakt i pytanie otwarte"},
+{k:"neu",t:"Dzień dobry. Co Pani dolega?",r:"Nic mi nie dolega... tylko kiepsko śpię i jestem ciągle napięta.",f:"Pytanie jest zbyt medyczne. Lepiej wyjaśnić cel rozmowy i zacząć od pytania otwartego.",tag:"Pytanie o dolegliwość"},
+{k:"bad",t:"Dzień dobry. Proszę najpierw wypełnić ten kwestionariusz, potem zadam pytania.",r:"Aha... dobrze. (wypełnia kartkę w milczeniu, wzrok skierowany w dół)",f:"Kwestionariusz na starcie zastępuje kontakt. Najpierw relacja, potem narzędzia.",tag:"Bariera formalna"},
+{k:"bad",t:"Proszę nie siedzieć tak spięta, niech się Pani rozluźni.",r:"Przepraszam... (prostuje się jeszcze bardziej, ręce zaciskają się na torebce)",f:"Komentowanie ciała i polecenia rozluźnienia zwiększają napięcie.",tag:"Polecenie rozluźnienia"}]},
+{topic:"Skarga główna",info:"Skarga główna",o:[
+{k:"good",t:"To brzmi bardzo męcząco. Czy może mi Pani opowiedzieć więcej, jak wygląda to na co dzień?",r:"Budzę się w nocy z myślą o pracy. W dzień jestem rozdrażniona i wszystko mnie męczy.",f:"Walidacja i pytanie otwarte: nazywasz trud pacjentki i zapraszasz ją do opowieści.",tag:"Walidacja i pytanie otwarte"},
+{k:"neu",t:"Od kiedy ma Pani te trudności?",r:"Od kilku miesięcy. Budzę się w nocy z myślą o pracy.",f:"Przydatne doprecyzowanie, ale bez odniesienia do przeżyć pacjentki.",tag:"Doprecyzowanie bez empatii"},
+{k:"bad",t:"To pewnie stres. Proszę wypróbować melisę i unikać telefonu przed snem.",r:"Próbowałam już melisy... (wzdycha) Nic nie pomaga.",f:"Przedwczesna rada: pacjentka nie czuje się jeszcze wysłuchana.",tag:"Przedwczesna rada"},
+{k:"bad",t:"Czy to depresja? Czuje się Pani smutna?",r:"Smutna? Nie wiem... Chyba nie chcę, żeby ktoś mnie tak nazywał.",f:"Pytanie zamknięte i sugerujące diagnozę: podsuwasz gotową etykietę.",tag:"Pytanie sugerujące"}]},
+{topic:"Źródło napięcia",info:"Sytuacja w pracy",o:[
+{k:"good",t:"Wspomniała Pani o pracy. Co się tam dzieje, co najbardziej Panią obciąża?",r:"Zmieniłam pracę kilka miesięcy temu. Wszyscy zakładają, że sobie radzę, a ja nie nadążam. Ale nikomu o tym nie mówię.",f:"Odniesienie do słów pacjentki i pytanie otwarte.",tag:"Pogłębianie wątku"},
+{k:"neu",t:"A jak wyglądała Pani rodzina i dzieciństwo?",r:"Hm... nie wiem, czy to ma związek. W pracy jest ciężko, ale nikomu o tym nie mówię.",f:"Zmiana tematu zbyt wcześnie: pacjentka dopiero zaczęła mówić o pracy.",tag:"Zmiana tematu"},
+{k:"bad",t:"Proszę tak nie przesadzać, każdy ma stres w pracy.",r:"Tak... pewnie przesadzam. (spuszcza wzrok)",f:"Minimalizowanie umniejsza doświadczenie pacjentki.",tag:"Minimalizowanie"},
+{k:"bad",t:"Czy szef panią mobbinguje?",r:"Nie... nikt mnie nie mobbinguje. (marszczy brwi) Nie o to chodzi.",f:"Pytanie sugerujące: zakładasz przyczynę, zanim pacjentka ją opisze.",tag:"Pytanie sugerujące"}]},
+{topic:"Bariery i wstyd",info:"Bariery w mówieniu o trudnościach",o:[
+{k:"good",t:"Brzmi, jakby było to trudne do udźwignięcia w pojedynkę. Co sprawia, że nikomu Pani o tym nie mówi?",r:"Boję się, że uznają mnie za słabą.",f:"Empatyczna walidacja połączona z pytaniem o przeszkodę.",tag:"Walidacja i pytanie otwarte"},
+{k:"neu",t:"Ile godzin śpi Pani w nocy?",r:"Cztery, może pięć. Potem już nie zasypiam.",f:"Przydatne pytanie o fakty, ale pomija emocję z wypowiedzi pacjentki.",tag:"Pytanie o fakty"},
+{k:"bad",t:"Dlaczego nikomu Pani nie mówi? Przecież to głupie.",r:"Głupie? (cicho) Może rzeczywiście...",f:"Ocena pogłębia wstyd i zamyka pacjentkę.",tag:"Ocena"},
+{k:"bad",t:"Rozumiem, że potrzebuje Pani zwolnienia lekarskiego.",r:"Zwolnienia? Nie, nie o to mi chodzi. (kręci głową)",f:"Rozwiązanie zaproponowano, zanim sprawdzono potrzeby pacjentki.",tag:"Zakładanie potrzeb"}]},
+{topic:"Wsparcie i funkcjonowanie",info:"Wsparcie społeczne",o:[
+{k:"good",t:"Dziękuję za szczerość. Kto w Pani życiu mógłby Panią wesprzeć?",r:"Mam siostrę. Ale nie chcę jej martwić.",f:"Docenienie otwartości i pytanie o zasoby pacjentki.",tag:"Docenienie i pytanie o wsparcie"},
+{k:"neu",t:"Czy przyjmuje Pani jakieś leki albo pije alkohol?",r:"Czasem kieliszek wina na sen. Nic poza tym.",f:"Pytanie potrzebne, ale zadane zaraz po wyznaniu może zabrzmieć jak ocena.",tag:"Pytanie kontrolne"},
+{k:"bad",t:"Nie ma się czego bać, to normalne, że ludzie się tak czują.",r:"Chyba tak... (uśmiecha się sztywno)",f:"Przedwczesne pocieszenie bagatelizuje obawę pacjentki.",tag:"Przedwczesne pocieszenie"},
+{k:"bad",t:"Czyli ma Pani problem z poczuciem własnej wartości.",r:"Poczucie własnej wartości? (cofa się na krześle) Nie wiem, czy chcę o tym mówić.",f:"Interpretacja narzucona pacjentce zamiast pytania.",tag:"Interpretacja"}]},
+{topic:"Cisza w rozmowie",info:"Praca z ciszą",pre:"(Marta milknie i patrzy na swoje dłonie. Mija kilkanaście sekund.)",o:[
+{k:"good",t:"Mamy czas. Proszę mówić wtedy, kiedy będzie Pani gotowa.",r:"Przepraszam... trudno mi o tym mówić na głos. Ale dobrze, że nikt mnie nie pogania.",f:"Spokojne wytrzymanie ciszy daje przestrzeń, a pacjentka sama wraca do rozmowy.",tag:"Wytrzymanie ciszy"},
+{k:"neu",t:"Czy chce Pani na chwilę przerwać rozmowę?",r:"Nie, nie trzeba... po prostu się zamyśliłam.",f:"Pytanie jest życzliwe, ale może sugerować, że cisza jest problemem.",tag:"Przerwanie ciszy"},
+{k:"bad",t:"Proszę coś powiedzieć, czas nam ucieka.",r:"Przepraszam... (zaciska dłonie) Chyba nic nie przychodzi mi do głowy.",f:"Poganianie zwiększa presję i zamyka pacjentkę.",tag:"Poganianie"},
+{k:"bad",t:"Skoro nie chce Pani o tym mówić, przejdźmy do czegoś innego.",r:"Tak... pewnie tak będzie lepiej. (odwraca wzrok)",f:"Pominięcie trudnego tematu bez sprawdzenia, czego pacjentka potrzebuje, zamyka rozmowę.",tag:"Ucieczka od tematu"}]},
+{topic:"Sen i objawy",info:"Sen i objawy",o:[
+{k:"good",t:"Opowiedzmy o nocach. Jak wygląda typowa noc, od pójścia do łóżka do rana?",r:"Kładę się koło północy, zasypiam po godzinie. Budzę się o trzeciej i już nie zasypiam. Myślę wtedy o zadaniach na jutro.",f:"Pytanie otwarte o konkretny przebieg pozwala uzyskać szczegóły bez sugerowania.",tag:"Pytanie otwarte o szczegóły"},
+{k:"neu",t:"Czy trudno Pani zasnąć, czy budzi się Pani w nocy?",r:"Raczej budzę się w nocy.",f:"Alternatywa zawęża odpowiedź, choć daje konkretną informację.",tag:"Pytanie zamknięte"},
+{k:"bad",t:"Na pewno pije Pani za dużo kawy. Ile jej Pani wypija dziennie?",r:"Dwie rano. Nie sądzę, żeby to przez kawę. (wzdycha)",f:"Założenie przyczyny, zanim pacjentka opisze swoją noc.",tag:"Założenie przyczyny"},
+{k:"bad",t:"Dlaczego Pani nie dba o higienę snu? Powinna Pani chodzić spać o stałej porze.",r:"Staram się... (spuszcza wzrok) Przepraszam.",f:"Pouczanie i krytyka zamiast ciekawości.",tag:"Pouczanie"}]},
+{topic:"Funkcjonowanie w ciągu dnia",info:"Funkcjonowanie w ciągu dnia",o:[
+{k:"good",t:"A jak wygląda Pani dzień po takiej nocy? Co jest wtedy najtrudniejsze?",r:"Trudno mi się skupić. Czasem tracę wątek w środku zdania na spotkaniu. Wieczorem nie mam siły na nic.",f:"Pytanie otwarte o skutki w ciągu dnia daje obraz funkcjonowania.",tag:"Pytanie o funkcjonowanie"},
+{k:"neu",t:"Czy ma Pani apetyt?",r:"Mam, ale jem szybko i na stojąco.",f:"Pytanie zamknięte jest przydatne, ale wąskie. Lepiej zacząć od ogólnego.",tag:"Pytanie zamknięte"},
+{k:"bad",t:"Czyli nie wykonuje Pani swoich obowiązków w pracy?",r:"Wykonuję! (podnosi głos) Tylko jest mi trudno.",f:"Sformułowanie oceniające brzmi jak zarzut.",tag:"Pytanie oceniające"},
+{k:"bad",t:"To na pewno wypalenie zawodowe.",r:"Wypalenie? (marszczy czoło) Nie wiem, czy to to.",f:"Etykieta zamiast pytania domyka temat.",tag:"Etykietowanie"}]},
+{topic:"Wcześniejsza pomoc",info:"Wcześniejsza pomoc",o:[
+{k:"good",t:"Czy szukała Pani już wcześniej jakiejś pomocy z tymi trudnościami? Jak to wyglądało?",r:"Raz byłam u lekarza rodzinnego. Przepisał coś na sen, ale nie brałam. Bałam się, że się uzależnię.",f:"Otwarte pytanie o wcześniejsze doświadczenia i ich przebieg.",tag:"Pytanie o wcześniejszą pomoc"},
+{k:"neu",t:"Czy brała Pani leki psychiatryczne?",r:"Nie. Nigdy nie byłam u psychiatry.",f:"Pytanie faktograficzne, bez zaproszenia do opowieści o doświadczeniach.",tag:"Pytanie zamknięte"},
+{k:"bad",t:"To dobrze, że nie brała Pani leków. Leki to ostateczność.",r:"Aha... (zaskoczona) Nie wiem, co o tym myśleć.",f:"Własna opinia terapeuty wpływa na decyzje pacjentki i narusza neutralność.",tag:"Narzucanie opinii"},
+{k:"bad",t:"A dlaczego nie wzięła Pani leków, skoro lekarz je przepisał?",r:"Bo... (cofa się) Nie wiem, wolałabym o tym nie mówić.",f:"Pytanie „dlaczego” bywa odbierane jako zarzut.",tag:"Pytanie „dlaczego”"}]},
+{topic:"Nastrój i bezpieczeństwo",info:"Nastrój i bezpieczeństwo",o:[
+{k:"good",t:"Zapytam wprost, bo to ważne. Czy w trudnych chwilach zdarzają się Pani myśli, że nie chce Pani żyć albo że zrobi sobie krzywdę?",r:"Nie, nic takiego. Jestem tylko zmęczona i boję się, że nie dam rady.",f:"Spokojne, bezpośrednie pytanie o bezpieczeństwo jest standardem wywiadu.",tag:"Pytanie o bezpieczeństwo"},
+{k:"neu",t:"Jak ocenia Pani swój nastrój w skali od jednego do dziesięciu?",r:"Pewnie pięć... albo cztery.",f:"Skala jest przydatna, ale nie zastępuje pytania o bezpieczeństwo.",tag:"Skala nastroju"},
+{k:"bad",t:"Chyba nie myśli Pani o niczym złym, prawda?",r:"Nie... nie myślę. (mówi cicho) Chyba nie.",f:"Pytanie sugerujące oczekiwaną odpowiedź uniemożliwia szczerą rozmowę.",tag:"Pytanie sugerujące"},
+{k:"bad",t:"Pominę to, na pewno nie ma Pani takich myśli.",r:"(patrzy zdziwiona) Dobrze...",f:"Pominięcie oceny bezpieczeństwa z założenia to poważne zaniedbanie wywiadu.",tag:"Pominięcie oceny bezpieczeństwa"}]},
+{topic:"Oczekiwania wobec pomocy",info:"Oczekiwania i cele",o:[
+{k:"good",t:"Czego by Pani potrzebowała od tych spotkań? Co chciałaby Pani, żeby się zmieniło?",r:"Chciałabym spać i przestać się bać, że ktoś odkryje, że sobie nie radzę. I móc komuś o tym powiedzieć.",f:"Pytanie otwarte o oczekiwania buduje wspólne cele, czyli składnik sojuszu.",tag:"Pytanie o cele"},
+{k:"neu",t:"Czy chce Pani kontynuować spotkania?",r:"Chyba tak... nie wiem.",f:"Pytanie zamknięte. Lepiej zapytać o oczekiwania i cele.",tag:"Pytanie zamknięte"},
+{k:"bad",t:"Spotkania na pewno pomogą, wszystko będzie dobrze.",r:"Naprawdę? (z wahaniem) Nie wiem, czy mogę w to uwierzyć.",f:"Obietnice bez pokrycia obniżają wiarygodność.",tag:"Fałszywa obietnica"},
+{k:"bad",t:"Wiem, czego Pani potrzebuje: nauki asertywności.",r:"Nauki asertywności? (cofa się) Nie wiem, czy o to mi chodzi.",f:"Cele narzucone zamiast ustalonych wspólnie z pacjentką.",tag:"Narzucanie celów"}]},
+{topic:"Zakończenie",info:"Podsumowanie",o:[
+{k:"good",t:"Podsumuję, co do mnie dotarło: od kilku miesięcy śpi Pani źle, w pracy czuje się przeciążona i nikomu o tym nie mówi. Czy dobrze to rozumiem? Co byłoby dla Pani dziś najważniejsze?",r:"Tak, dokładnie tak. Dobrze, że ktoś to ujął. Chciałabym wreszcie spać i mniej się bać pracy.",f:"Podsumowanie i pytanie o priorytet pacjentki.",tag:"Podsumowanie i priorytety"},
+{k:"neu",t:"Dobrze, to na dziś wszystko. Do widzenia.",r:"Dobrze... do widzenia.",f:"Urwane zakończenie: brak podsumowania i ustalenia, co dalej.",tag:"Urwane zakończenie"},
+{k:"bad",t:"To wszystko wyjaśnia, ma Pani zaburzenia lękowe.",r:"Zaburzenia lękowe? (blednie) Nie spodziewałam się takiego słowa.",f:"Przedwczesna diagnoza: wywiad wstępny nie zamyka diagnozy jednym zdaniem.",tag:"Przedwczesna diagnoza"},
+{k:"bad",t:"Mamy już koniec czasu, proszę umówić się w recepcji.",r:"Aha. Dobrze. (wstaje i zbiera rzeczy)",f:"Zakończenie bez podsumowania może sprawić, że pacjentka poczuje się potraktowana przedmiotowo.",tag:"Zakończenie bez podsumowania"}]}
+];
+const MOODS=[
+{n:"Otwarta",tint:"rgba(42,115,82,.20)",m:"M104 160Q120 172 136 160",L:"M88 112Q100 107 112 111",R:"M128 111Q140 107 152 112",y:126},
+{n:"Ostrożna",tint:"rgba(31,111,120,.14)",m:"M106 162Q120 164 134 162",L:"M88 111L112 111",R:"M128 111L152 111",y:126},
+{n:"Poirytowana",tint:"rgba(214,150,60,.24)",m:"M106 164Q120 160 134 164",L:"M88 108L112 115",R:"M128 115L152 108",y:127},
+{n:"Zamknięta",tint:"rgba(120,90,140,.24)",m:"M104 168Q120 154 136 168",L:"M88 116L112 108",R:"M128 108L152 116",y:131}];
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let st;
+function say(who,text){const m=el("div","msg "+who);m.appendChild(el("small",null,who==="p"?"Marta":"Ty"));m.appendChild(el("p",null,text));$("log").appendChild(m);$("log").scrollTop=1e6}
+function note(k,tag,text){const d=el("div","fb "+k);d.appendChild(el("b",null,(k==="good"?"Dobre pytanie: ":k==="neu"?"Do poprawy: ":"Błąd: ")+tag+". "));d.appendChild(document.createTextNode(text));$("log").appendChild(d);$("log").scrollTop=1e6}
+function mood(){const t=st.trust,l=t>=68?0:t>=45?1:t>=25?2:3,M=MOODS[l];
+$("bL").setAttribute("d",M.L);$("bR").setAttribute("d",M.R);$("mouth").setAttribute("d",M.m);$("pL").setAttribute("cy",M.y);$("pR").setAttribute("cy",M.y);
+$("tint").style.fill=M.tint;$("state").textContent="Nastrój: "+M.n.toLowerCase();
+$("bar").style.width=t+"%";$("pct").textContent=t+"%";$("meter").setAttribute("aria-valuenow",t);
+const p=$("pips");p.textContent="";for(let i=0;i<MAX;i++){const s=el("span","pip"+(i<st.err?" on":""));p.appendChild(s);p.appendChild(document.createTextNode(" "))}
+const c=$("checks");c.textContent="";S.forEach((s,i)=>{const li=el("li",st.info[i]||"",s.info);c.appendChild(li)})}
+function render(){const ui=$("ui");ui.textContent="";const s=S[st.i];
+if(s.pre&&!st.pre[st.i]){st.pre[st.i]=1;say("p",s.pre)}
+ui.appendChild(el("p","stage","Etap "+(st.i+1)+" z "+S.length+": "+s.topic+". Wybierz swoją wypowiedź."));
+const box=el("div","choices");
+if(!st.order[st.i])st.order[st.i]=shuffle(s.o);
+st.order[st.i].filter(o=>!st.used.has(o)).forEach(o=>{const b=el("button",null,o.t);b.type="button";b.onclick=()=>pick(o,box);box.appendChild(b)});
+ui.appendChild(box)}
+function pick(o,box){if(st.busy)return;st.busy=true;box.querySelectorAll("button").forEach(b=>b.disabled=true);
+say("t",o.t);note(o.k,o.tag,o.f);
+if(o.k==="bad"){st.err++;st.trust=Math.max(0,st.trust-12);st.errs.push(o)}else st.trust=Math.min(100,st.trust+(o.k==="good"?8:1));
+mood();
+setTimeout(()=>{
+if(o.k==="bad"&&(st.err>=MAX||st.trust<=0)){say("p","Przepraszam... chyba lepiej, żebym już poszła. (wstaje i wychodzi z gabinetu)");$("pat").classList.add("gone");finish(false);return}
+say("p",o.r);
+if(o.k==="bad"){st.used.add(o);st.busy=false;render();return}
+st.info[st.i]=o.k==="good"?"ok":"part";st.i++;
+if(st.i>=S.length){mood();finish(true);return}
+mood();st.busy=false;render()},650)}
+function finish(done){st.busy=true;mood();const ui=$("ui");ui.textContent="";const e=el("section","end");
+const gained=st.info.filter(x=>x==="ok").length;
+e.appendChild(el("h2",null,!done?"Pacjentka wyszła":st.err===0?"Wywiad zakończony bez błędów":"Wywiad zakończony z błędami"));
+e.appendChild(el("p",null,!done?"Po czwartym błędzie pani Marta przerwała wizytę. Informacje, które udało się zebrać, są niepełne.":st.err===0?"Pani Marta została do końca i mówiła coraz otwarciej.":"Pani Marta została do końca, ale część pytań osłabiła jej zaufanie."));
+e.appendChild(el("p",null,"Zaufanie: "+st.trust+"%. Błędy: "+st.err+" z "+MAX+". W pełni zebrane informacje: "+gained+" z "+S.length+"."));
+if(st.errs.length){e.appendChild(el("p",null,"Błędy do omówienia:"));const u=el("ul");st.errs.forEach(o=>{u.appendChild(el("li",null,o.tag+": "+o.f))});e.appendChild(u)}
+e.appendChild(el("p",null,"Do rozmowy w grupie: które pytanie najbardziej zmieniło nastrój pacjentki i dlaczego?"));
+const b=el("button","again","Zagraj jeszcze raz");b.type="button";b.onclick=init;e.appendChild(b);ui.appendChild(e)}
+function init(){st={i:0,trust:50,err:0,used:new Set(),info:[],errs:[],order:[],pre:[],busy:false};
+$("log").textContent="";$("pat").classList.remove("gone");mood();say("p","(Pani Marta siada na brzegu krzesła i unika wzroku.) Dzień dobry.");render()}
+init();
+</script>
+</body>
+</html>
